@@ -5,6 +5,16 @@ This self-contained Python 3 project implements from scratch the Laurent polynom
 
 All core algebraic and signal-processing routines are built directly on **NumPy** (plus **Matplotlib** and Python's standard-library **Tkinter** — no SciPy, PyWavelets, or Pandas required).
 
+## Images
+
+<img width="950" height="536" alt="image" src="https://github.com/user-attachments/assets/673c2da6-c7ca-45a9-a170-7826659b364a" />
+<img width="955" height="545" alt="image" src="https://github.com/user-attachments/assets/225f2402-cf28-45bc-b4c6-d66dbabeeb77" />
+<img width="952" height="540" alt="image" src="https://github.com/user-attachments/assets/b52953c3-cb6a-4210-b1f4-f9a94c181e8e" />
+<img width="955" height="512" alt="image" src="https://github.com/user-attachments/assets/ca619c96-ad08-42d2-b8e5-5d2e033a4025" />
+<img width="959" height="551" alt="image" src="https://github.com/user-attachments/assets/db0667a6-1c41-4280-8d3c-1f4ded035ae9" />
+<img width="957" height="545" alt="image" src="https://github.com/user-attachments/assets/e0dde7fc-3e96-4ccd-ae1e-38400f868262" />
+
+
 ## Included Files
 | File | Description |
 | :--- | :--- |
