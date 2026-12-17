@@ -34,3 +34,7 @@ python3 main.py
 ```bash
 python3 main.py --no-gui
 ```
+
+## License
+
+MIT License - see [LICENSE](LICENSE).
