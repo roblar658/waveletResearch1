@@ -3,7 +3,7 @@ gui_viewer.py
 -------------
 Interactive Tkinter GUI for exploring all visualizations, quantitative metrics,
 filter coefficients, compression recommendations, and live head-to-head DWT
-compression experiments comparing 10 novel wavelets against Le Gall 5/3.
+compression experiments comparing 10 novel wavelets against Le Gall 5/3 and CDF 9/7.
 
 Dependencies: Python standard library (tkinter), numpy, matplotlib.
 """
@@ -33,9 +33,9 @@ class WaveletBenchmarkGUI(tk.Tk):
 
     def __init__(self):
         super().__init__()
-        self.title("Novel Biorthogonal Wavelets vs. Le Gall 5/3 — Interactive Visualizer")
-        self.geometry("1380x880")
-        self.minsize(1100, 720)
+        self.title("Novel Biorthogonal Wavelets vs. Le Gall 5/3 & CDF 9/7 — Interactive Visualizer")
+        self.geometry("1400x890")
+        self.minsize(1120, 720)
         self.configure(bg="#F1F5F9")
 
         # Cross-platform UI fonts (Tkinter strictly requires integer font sizes)
@@ -79,7 +79,7 @@ class WaveletBenchmarkGUI(tk.Tk):
 
         title_lbl = tk.Label(
             hdr,
-            text="10 Novel Lifting-Based Biorthogonal Wavelets vs. Le Gall 5/3",
+            text="10 Novel Lifting-Based Biorthogonal Wavelets vs. Le Gall 5/3 & CDF 9/7",
             bg="#0F172A", fg="#F8FAFC",
             font=(self.ui_font, 13, "bold"),
         )
@@ -116,7 +116,7 @@ class WaveletBenchmarkGUI(tk.Tk):
         )
         self._add_figure_tab(
             "3. Properties Dashboard",
-            build_fig3_properties_dashboard(self.results, figsize=(12.6, 7.8)),
+            build_fig3_properties_dashboard(self.results, figsize=(12.6, 8.0)),
         )
         self._add_figure_tab(
             "4. Compression & Radar",
@@ -148,23 +148,31 @@ class WaveletBenchmarkGUI(tk.Tk):
         ctrl = tk.Frame(tab, bg="#E2E8F0", pady=8, padx=12)
         ctrl.pack(fill=tk.X, side=tk.TOP)
 
-        tk.Label(ctrl, text="Compare vs. Le Gall 5/3:", bg="#E2E8F0", fg="#0F172A",
-                 font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 6))
+        tk.Label(ctrl, text="Reference:", bg="#E2E8F0", fg="#0F172A",
+                 font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 5))
+        ref_names = [r["short"] for r in self.results if r.get("is_ref")]
+        self.var_ref = tk.StringVar(value="CDF 9/7")
+        cb_ref = ttk.Combobox(ctrl, textvariable=self.var_ref, values=ref_names,
+                              state="readonly", width=13)
+        cb_ref.pack(side=tk.LEFT, padx=(0, 12))
+        cb_ref.bind("<<ComboboxSelected>>", lambda _e: self._refresh_lab_plot())
 
-        novel_names = [r["short"] for r in self.results[1:]]
+        tk.Label(ctrl, text="Compare Wavelet:", bg="#E2E8F0", fg="#0F172A",
+                 font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 5))
+        all_names = [r["short"] for r in self.results]
         self.var_wavelet = tk.StringVar(value="Havbølge-13/7")
-        cb_wav = ttk.Combobox(ctrl, textvariable=self.var_wavelet, values=novel_names,
-                              state="readonly", width=18)
-        cb_wav.pack(side=tk.LEFT, padx=(0, 14))
+        cb_wav = ttk.Combobox(ctrl, textvariable=self.var_wavelet, values=all_names,
+                              state="readonly", width=16)
+        cb_wav.pack(side=tk.LEFT, padx=(0, 12))
         cb_wav.bind("<<ComboboxSelected>>", lambda _e: self._refresh_lab_plot())
 
         tk.Label(ctrl, text="Signal:", bg="#E2E8F0", fg="#0F172A",
-                 font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 6))
+                 font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 5))
         self.var_signal = tk.StringVar(value="composite")
         cb_sig = ttk.Combobox(ctrl, textvariable=self.var_signal,
                               values=["composite", "smooth", "edges"],
-                              state="readonly", width=12)
-        cb_sig.pack(side=tk.LEFT, padx=(0, 14))
+                              state="readonly", width=11)
+        cb_sig.pack(side=tk.LEFT, padx=(0, 12))
         cb_sig.bind("<<ComboboxSelected>>", lambda _e: self._refresh_lab_plot())
 
         tk.Label(ctrl, text="Keep Coeffs (%):", bg="#E2E8F0", fg="#0F172A",
@@ -172,18 +180,18 @@ class WaveletBenchmarkGUI(tk.Tk):
         self.var_keep = tk.IntVar(value=15)
         self.lbl_keep_val = tk.Label(ctrl, text="15%", bg="#E2E8F0", fg="#0369A1",
                                      font=(self.ui_font, 9, "bold"), width=4)
-        self.scale_keep = ttk.Scale(ctrl, from_=5, to=50, orient=tk.HORIZONTAL, length=140)
+        self.scale_keep = ttk.Scale(ctrl, from_=5, to=50, orient=tk.HORIZONTAL, length=120)
         self.scale_keep.set(15)
         self.scale_keep.configure(command=self._on_keep_slide)
         self.scale_keep.pack(side=tk.LEFT, padx=(0, 4))
-        self.lbl_keep_val.pack(side=tk.LEFT, padx=(0, 14))
+        self.lbl_keep_val.pack(side=tk.LEFT, padx=(0, 12))
 
-        tk.Label(ctrl, text="DWT Levels:", bg="#E2E8F0", fg="#0F172A",
+        tk.Label(ctrl, text="Levels:", bg="#E2E8F0", fg="#0F172A",
                  font=(self.ui_font, 9, "bold")).pack(side=tk.LEFT, padx=(0, 4))
         self.var_levels = tk.IntVar(value=4)
         spin_lvl = ttk.Spinbox(ctrl, from_=1, to=5, textvariable=self.var_levels,
-                               width=4, state="readonly", command=self._refresh_lab_plot)
-        spin_lvl.pack(side=tk.LEFT, padx=(0, 12))
+                               width=3, state="readonly", command=self._refresh_lab_plot)
+        spin_lvl.pack(side=tk.LEFT, padx=(0, 10))
 
         ttk.Button(ctrl, text="Update", command=self._refresh_lab_plot).pack(side=tk.LEFT)
 
@@ -213,7 +221,7 @@ class WaveletBenchmarkGUI(tk.Tk):
             self._refresh_lab_plot()
 
     def _refresh_lab_plot(self):
-        ref = self.results[0]
+        ref = self.by_short[self.var_ref.get()]
         target = self.by_short[self.var_wavelet.get()]
         sig_key = self.var_signal.get()
         keep_ratio = self.var_keep.get() / 100.0
@@ -238,10 +246,10 @@ class WaveletBenchmarkGUI(tk.Tk):
         delta_psnr = psnr_t - psnr_r
         delta_ent = target["int_entropy"] - ref["int_entropy"]
         self.lab_info_var.set(
-            f"{target['label']}  |  Taps: {target['n_ht']}/{target['n_h']}  |  "
+            f"{target['label']} vs. {ref['short']}  |  Taps: {target['n_ht']}/{target['n_h']}  |  "
             f"VM: ({target['vm_an']},{target['vm_syn']})  |  "
             f"Dyadic: {'Yes' if target['dyadic'] else 'No'}  |  "
-            f"Live PSNR: {psnr_t:.2f} dB ({delta_psnr:+.2f} dB vs. Le Gall 5/3)  |  "
+            f"Live PSNR: {psnr_t:.2f} dB ({delta_psnr:+.2f} dB vs. {ref['short']})  |  "
             f"Lossless 3L Int Entropy: {target['int_entropy']:.3f} bps ({delta_ent:+.3f} bps, PR Err={target['int_pr_err']})\n"
             f"Recommended Use: {target['recommended_use']}"
         )
@@ -252,12 +260,12 @@ class WaveletBenchmarkGUI(tk.Tk):
 
         columns = (
             "Wavelet", "Taps", "VM", "Sym", "Dyadic", "Sob(s/a)",
-            "OrthoDev", "SB(dB)", "CG3(dB)", "Comp15%", "Smth10%", "Edge15%", "IntEnt(bps)"
+            "OrthoDev", "SB(dB)", "CG3(dB)", "CG5(dB)", "Comp15%", "Smth10%", "Edge15%", "IntEnt(bps)"
         )
         col_widths = {
-            "Wavelet": 135, "Taps": 62, "VM": 48, "Sym": 48, "Dyadic": 58,
-            "Sob(s/a)": 86, "OrthoDev": 76, "SB(dB)": 68, "CG3(dB)": 72,
-            "Comp15%": 74, "Smth10%": 74, "Edge15%": 74, "IntEnt(bps)": 88,
+            "Wavelet": 130, "Taps": 58, "VM": 46, "Sym": 46, "Dyadic": 56,
+            "Sob(s/a)": 82, "OrthoDev": 72, "SB(dB)": 64, "CG3(dB)": 68, "CG5(dB)": 68,
+            "Comp15%": 70, "Smth10%": 70, "Edge15%": 70, "IntEnt(bps)": 84,
         }
 
         tree_frame = tk.Frame(tab, bg="#F8FAFC")
@@ -274,7 +282,12 @@ class WaveletBenchmarkGUI(tk.Tk):
         vsb.pack(side=tk.RIGHT, fill=tk.Y)
 
         for idx, r in enumerate(self.results):
-            tag = "ref" if idx == 0 else ("even" if idx % 2 == 0 else "odd")
+            if r["short"] == "Le Gall 5/3":
+                tag = "ref_lg"
+            elif r["short"] == "CDF 9/7":
+                tag = "ref_cdf"
+            else:
+                tag = "even" if idx % 2 == 0 else "odd"
             self.tree.insert(
                 "", tk.END, iid=r["short"], tags=(tag,),
                 values=(
@@ -287,13 +300,15 @@ class WaveletBenchmarkGUI(tk.Tk):
                     f"{r['od']:.4f}",
                     f"{r['sb_db']:.2f}",
                     f"{r['cg3']:.3f}",
+                    f"{r['cg5']:.3f}",
                     f"{r['psnr15']:.2f}",
                     f"{r['psnr_smooth']:.2f}",
                     f"{r['psnr_edges']:.2f}",
                     f"{r['int_entropy']:.3f}",
                 ),
             )
-        self.tree.tag_configure("ref", background="#FEE2E2", font=(self.ui_font, 9, "bold"))
+        self.tree.tag_configure("ref_lg", background="#FEE2E2", font=(self.ui_font, 9, "bold"))
+        self.tree.tag_configure("ref_cdf", background="#FCE7F3", font=(self.ui_font, 9, "bold"))
         self.tree.tag_configure("even", background="#F8FAFC")
         self.tree.tag_configure("odd", background="#FFFFFF")
         self.tree.bind("<<TreeviewSelect>>", self._on_table_select)
@@ -307,8 +322,8 @@ class WaveletBenchmarkGUI(tk.Tk):
         self.detail_text = tk.Text(detail_box, height=8, wrap=tk.WORD, bg="#FFFFFF", fg="#0F172A",
                                    font=(self.mono_font, 9), relief=tk.FLAT, padx=8, pady=6)
         self.detail_text.pack(fill=tk.X)
-        self.tree.selection_set(self.results[0]["short"])
-        self._show_wavelet_details(self.results[0])
+        self.tree.selection_set(self.results[1]["short"])
+        self._show_wavelet_details(self.results[1])
 
     def _on_table_select(self, _event):
         sel = self.tree.selection()
@@ -325,7 +340,7 @@ class WaveletBenchmarkGUI(tk.Tk):
             f"Wavelet:             {r['label']}  ({r['family']})",
             f"Recommended Use:     {r['recommended_use']}",
             f"Algebraic PR Error:  {r['pr_alg']:.2e}  |  4-Level Float PR: {r['pr_sig']:.2e}  |  3-Level Int PR Error: {r['int_pr_err']}",
-            f"Lifting Complexity:  {r['n_steps']} steps, {r['ops']} tap ops, Dyadic bit-shift friendly: {'Yes' if r['dyadic'] else 'No'}",
+            f"Lifting Complexity:  {r['n_steps']} steps, {r['ops']} tap ops, Dyadic bit-shift friendly: {'Yes' if r['dyadic'] else 'No'}  |  CG3: {r['cg3']:.3f} dB, CG5: {r['cg5']:.3f} dB",
             f"h_tilde / sqrt(2) [k0={ht_k0}]: [{ht_str}]",
             f"h       / sqrt(2) [k0={h_k0}]: [{h_str}]",
         ]
@@ -336,7 +351,7 @@ class WaveletBenchmarkGUI(tk.Tk):
 
     def _build_statusbar(self):
         self.status_var = tk.StringVar(
-            value=f"Ready — Loaded 11 wavelets (Le Gall 5/3 + 10 novel) | Raw 8-bit entropy: {self.results[0]['raw_entropy']:.3f} bps"
+            value=f"Ready — Loaded 12 wavelets (Le Gall 5/3 & CDF 9/7 references + 10 novel) | Raw 8-bit entropy: {self.results[0]['raw_entropy']:.3f} bps"
         )
         bar = tk.Label(self, textvariable=self.status_var, bg="#E2E8F0", fg="#334155",
                        anchor=tk.W, font=(self.ui_font, 8), padx=12, pady=4)

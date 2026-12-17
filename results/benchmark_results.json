@@ -2,6 +2,7 @@
   {
     "short": "Le Gall 5/3",
     "label": "Le Gall 5/3 (Ref)",
+    "is_ref": true,
     "family": "JPEG 2000 Lossless Baseline (CDF 2,2)",
     "n_ht": 5,
     "n_h": 3,
@@ -19,6 +20,7 @@
     "wc": 0.6361416361416362,
     "cg1": 6.277016758571755,
     "cg3": 9.35129938075268,
+    "cg5": 9.58681191922114,
     "pr_alg": 0.0,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 42.83181492488583,
@@ -26,7 +28,7 @@
     "psnr_edges": 70.08754101753743,
     "int_entropy": 2.7703099322859965,
     "int_pr_err": 0,
-    "recommended_use": "Sharp-edge graphics, UI/CAD raster, ultra-low-power lossless hardware",
+    "recommended_use": "Lossless JPEG 2000, sharp-edge graphics, UI/CAD raster & ultra-low-power hardware",
     "h_tilde_norm_sqrt2": {
       "k0": -2,
       "coeffs": [
@@ -47,8 +49,66 @@
     }
   },
   {
+    "short": "CDF 9/7",
+    "label": "CDF 9/7 (Ref)",
+    "is_ref": true,
+    "family": "JPEG 2000 Lossy Baseline (Cohen-Daubechies-Feauveau 9/7)",
+    "n_ht": 9,
+    "n_h": 7,
+    "vm_an": 4,
+    "vm_syn": 4,
+    "sym": true,
+    "dyadic": false,
+    "n_steps": 4,
+    "ops": 8,
+    "s_syn": 2.1226443840721503,
+    "s_an": 1.4099675671553658,
+    "od": 0.1542570677434364,
+    "pb_rip": 0.04938589842515806,
+    "sb_db": 9.024078180222046,
+    "wc": 0.546031746031746,
+    "cg1": 5.916352793820272,
+    "cg3": 9.459177945421224,
+    "cg5": 9.870305778876777,
+    "pr_alg": 4.440892098500626e-16,
+    "pr_sig": 6.217248937900877e-15,
+    "psnr15": 45.33493740537693,
+    "psnr_smooth": 59.25884844522006,
+    "psnr_edges": 43.12107696695007,
+    "int_entropy": 2.6717069334941854,
+    "int_pr_err": 0,
+    "recommended_use": "Standard lossy photographic/natural image coding (4-5 levels, floating-point)",
+    "h_tilde_norm_sqrt2": {
+      "k0": -4,
+      "coeffs": [
+        0.02674876,
+        -0.01686412,
+        -0.07822327,
+        0.26686412,
+        0.60294902,
+        0.26686412,
+        -0.07822327,
+        -0.01686412,
+        0.02674876
+      ]
+    },
+    "h_norm_sqrt2": {
+      "k0": -3,
+      "coeffs": [
+        -0.04563588,
+        -0.02877176,
+        0.29563588,
+        0.55754353,
+        0.29563588,
+        -0.02877176,
+        -0.04563588
+      ]
+    }
+  },
+  {
     "short": "Fjord-9/7",
     "label": "1. Fjord-9/7",
+    "is_ref": false,
     "family": "Golden-Ratio 4-Tap Predict Perturbation",
     "n_ht": 9,
     "n_h": 7,
@@ -66,6 +126,7 @@
     "wc": 0.6283272283272283,
     "cg1": 6.237114414752841,
     "cg3": 9.353732334983526,
+    "cg5": 9.6092668877925,
     "pr_alg": 0.0,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 44.77815455248515,
@@ -104,6 +165,7 @@
   {
     "short": "Boreal-9/3",
     "label": "2. Boreal-9/3",
+    "is_ref": false,
     "family": "Dyadic 4-Tap Update Extension (Identical 3-Tap Synthesis)",
     "n_ht": 9,
     "n_h": 3,
@@ -121,6 +183,7 @@
     "wc": 0.5997557997557997,
     "cg1": 6.304362795177855,
     "cg3": 9.389600854804701,
+    "cg5": 9.629119982815698,
     "pr_alg": 2.220446049250313e-16,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 43.260807665284126,
@@ -155,6 +218,7 @@
   {
     "short": "Nordlys-5/11",
     "label": "3. Nordlys-5/11",
+    "is_ref": false,
     "family": "3-Step Symmetric Zero-DC Detail Refinement",
     "n_ht": 5,
     "n_h": 11,
@@ -172,6 +236,7 @@
     "wc": 0.6361416361416362,
     "cg1": 6.30038829729073,
     "cg3": 9.381391766237945,
+    "cg5": 9.61263930893332,
     "pr_alg": 0.0,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 44.674372904196396,
@@ -210,6 +275,7 @@
   {
     "short": "Skog-9/5",
     "label": "4. Skog-9/5",
+    "is_ref": false,
     "family": "Strictly Asymmetric Dyadic Causal-Biased (VM 3/2)",
     "n_ht": 9,
     "n_h": 5,
@@ -227,6 +293,7 @@
     "wc": 0.7096459096459096,
     "cg1": 5.474219795160434,
     "cg3": 7.754704717164773,
+    "cg5": 7.799592541091826,
     "pr_alg": 0.0,
     "pr_sig": 1.3322676295501878e-15,
     "psnr15": 43.25490021297479,
@@ -263,6 +330,7 @@
   {
     "short": "Krystall-17/11",
     "label": "5. Krystall-17/11",
+    "is_ref": false,
     "family": "6-Tap Dyadic High-Order Cubic-Exact (VM 4/4, C^2 Smooth)",
     "n_ht": 17,
     "n_h": 11,
@@ -280,6 +348,7 @@
     "wc": 0.5885225885225885,
     "cg1": 6.200006754880603,
     "cg3": 9.411145169910096,
+    "cg5": 9.705463108337351,
     "pr_alg": 0.0,
     "pr_sig": 1.3322676295501878e-15,
     "psnr15": 47.31785105026533,
@@ -330,6 +399,7 @@
   {
     "short": "Vind-17/11",
     "label": "6. Vind-17/11",
+    "is_ref": false,
     "family": "4-Step Cascaded Dual-Difference Dyadic Lifting",
     "n_ht": 17,
     "n_h": 11,
@@ -347,6 +417,7 @@
     "wc": 0.6148962148962149,
     "cg1": 6.3281435696496935,
     "cg3": 9.436166501410986,
+    "cg5": 9.67571304873136,
     "pr_alg": 0.0,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 45.092294465884734,
@@ -397,6 +468,7 @@
   {
     "short": "Isbre-9/7",
     "label": "7. Isbre-9/7",
+    "is_ref": false,
     "family": "Positive Outer-Tap Over-Relaxed Sharp Predictor",
     "n_ht": 9,
     "n_h": 7,
@@ -414,6 +486,7 @@
     "wc": 0.6434676434676435,
     "cg1": 6.2640623898118175,
     "cg3": 9.276387681631626,
+    "cg5": 9.494516910661154,
     "pr_alg": 0.0,
     "pr_sig": 8.881784197001252e-16,
     "psnr15": 40.938504575510365,
@@ -452,6 +525,7 @@
   {
     "short": "Tundra-13/7",
     "label": "8. Tundra-13/7",
+    "is_ref": false,
     "family": "Rational Fibonacci-Ratio (F_3/F_10, F_1/F_9) Lifting",
     "n_ht": 13,
     "n_h": 7,
@@ -469,6 +543,7 @@
     "wc": 0.5963369963369963,
     "cg1": 6.285069539932513,
     "cg3": 9.439559473396566,
+    "cg5": 9.704702132376124,
     "pr_alg": 0.0,
     "pr_sig": 1.3322676295501878e-15,
     "psnr15": 45.24061086195397,
@@ -511,6 +586,7 @@
   {
     "short": "Solflekk-9/7",
     "label": "9. Solflekk-9/7",
+    "is_ref": false,
     "family": "4-Step Near-Orthogonal Rational Symmetric (Dev = 0.121)",
     "n_ht": 9,
     "n_h": 7,
@@ -528,6 +604,7 @@
     "wc": 0.5394383394383394,
     "cg1": 5.93092797244446,
     "cg3": 9.420921913895308,
+    "cg5": 9.80682200673193,
     "pr_alg": 0.0,
     "pr_sig": 2.220446049250313e-15,
     "psnr15": 43.684426012456974,
@@ -566,6 +643,7 @@
   {
     "short": "Havbølge-13/7",
     "label": "10. Havbølge-13/7",
+    "is_ref": false,
     "family": "Dyadic AR(1) Coding-Gain & Stopband Optimized (10.15 dB)",
     "n_ht": 13,
     "n_h": 7,
@@ -583,6 +661,7 @@
     "wc": 0.5772893772893773,
     "cg1": 6.273048031878895,
     "cg3": 9.45826093655625,
+    "cg5": 9.737694915914833,
     "pr_alg": 0.0,
     "pr_sig": 1.7763568394002505e-15,
     "psnr15": 46.86093395363217,
@@ -590,7 +669,7 @@
     "psnr_edges": 45.93271453089539,
     "int_entropy": 2.3650181332484435,
     "int_pr_err": 0,
-    "recommended_use": "Best all-round JPEG 2000 / video / audio replacement (bit-shift friendly, top G_TC & stopband)",
+    "recommended_use": "Best all-round bit-shift/integer custom codec (top stopband & 3-level AR(1) coding gain)",
     "h_tilde_norm_sqrt2": {
       "k0": -6,
       "coeffs": [

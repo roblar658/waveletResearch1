@@ -1,10 +1,10 @@
 """
 run_benchmarks.py
 -----------------
-Evaluates algebraic, spectral, regularity, coding-gain, lossy PSNR, and
-lossless integer-to-integer entropy benchmarks for Le Gall 5/3 and all 10 novel wavelets.
+Evaluates algebraic, spectral, regularity, coding-gain (1-, 3-, and 5-level),
+lossy PSNR, and lossless integer-to-integer entropy benchmarks for the
+Le Gall 5/3 and CDF 9/7 reference wavelets alongside all 10 novel wavelets.
 Exports results to benchmark_results.csv and benchmark_results.json.
-
 """
 
 import csv
@@ -35,7 +35,7 @@ from lifting_transforms import (
 
 
 def evaluate_all_wavelets():
-    """Run full mathematical and empirical evaluation across all 11 wavelets."""
+    """Run full mathematical and empirical evaluation across all 12 wavelets."""
     catalog = get_wavelet_catalog()
     signals = generate_benchmark_signals(n=512)
     raw_entropy = shannon_entropy_bits(signals["int8"])
@@ -66,6 +66,7 @@ def evaluate_all_wavelets():
 
         cg1 = coding_gain_multilevel(ht, gt, h, g, rho=0.95, levels=1)
         cg3 = coding_gain_multilevel(ht, gt, h, g, rho=0.95, levels=3)
+        cg5 = coding_gain_multilevel(ht, gt, h, g, rho=0.95, levels=5)
 
         # Floating-point empirical PR error
         coeffs = multilevel_dwt(signals["composite"], steps, K, levels=4)
@@ -92,6 +93,7 @@ def evaluate_all_wavelets():
         results.append({
             "label": entry["label"],
             "short": entry["short"],
+            "is_ref": entry.get("is_ref", False),
             "family": entry["family"],
             "recommended_use": entry["recommended_use"],
             "steps": steps,
@@ -119,6 +121,7 @@ def evaluate_all_wavelets():
             "wc": wc,
             "cg1": cg1,
             "cg3": cg3,
+            "cg5": cg5,
             "pr_alg": pr_alg,
             "pr_sig": pr_sig,
             "psnr15": psnr15,
@@ -134,12 +137,12 @@ def evaluate_all_wavelets():
 
 def print_summary_tables(results: list):
     """Print clean console summary tables."""
-    print("=" * 116)
-    print("MATHEMATICAL & SIGNAL-PROCESSING BENCHMARK: LE GALL 5/3 vs. 10 NOVEL WAVELETS")
-    print("=" * 116)
+    print("=" * 124)
+    print("MATHEMATICAL & SIGNAL-PROCESSING BENCHMARK: LE GALL 5/3 & CDF 9/7 vs. 10 NOVEL WAVELETS")
+    print("=" * 124)
     hdr = (
-        f"{'Wavelet':<18} {'Taps':<6} {'VM':<4} {'Sym':<4} {'Dya':<4} "
-        f"{'Sob(s/a)':<10} {'Ortho':<7} {'SB(dB)':<7} {'CG3(dB)':<8} "
+        f"{'Wavelet':<16} {'Taps':<6} {'VM':<4} {'Sym':<4} {'Dya':<4} "
+        f"{'Sob(s/a)':<10} {'Ortho':<7} {'SB(dB)':<7} {'CG3(dB)':<8} {'CG5(dB)':<8} "
         f"{'Comp15%':<8} {'Smth10%':<8} {'Edge15%':<8} {'IntEnt':<7} {'IntErr'}"
     )
     print(hdr)
@@ -151,8 +154,8 @@ def print_summary_tables(results: list):
         dya_str = "Yes" if r["dyadic"] else "No"
         sob_str = f"{r['s_syn']:.2f}/{r['s_an']:.2f}"
         print(
-            f"{r['short']:<18} {taps_str:<6} {vm_str:<4} {sym_str:<4} {dya_str:<4} "
-            f"{sob_str:<10} {r['od']:<7.4f} {r['sb_db']:<7.2f} {r['cg3']:<8.3f} "
+            f"{r['short']:<16} {taps_str:<6} {vm_str:<4} {sym_str:<4} {dya_str:<4} "
+            f"{sob_str:<10} {r['od']:<7.4f} {r['sb_db']:<7.2f} {r['cg3']:<8.3f} {r['cg5']:<8.3f} "
             f"{r['psnr15']:<8.2f} {r['psnr_smooth']:<8.2f} {r['psnr_edges']:<8.2f} "
             f"{r['int_entropy']:<7.3f} {r['int_pr_err']}"
         )
@@ -162,9 +165,9 @@ def print_summary_tables(results: list):
 def export_results(results: list, csv_path: str = "benchmark_results.csv", json_path: str = "benchmark_results.json"):
     """Export all scalar metrics and normalized filter coefficients to CSV and JSON."""
     fieldnames = [
-        "short", "label", "family", "n_ht", "n_h", "vm_an", "vm_syn",
+        "short", "label", "is_ref", "family", "n_ht", "n_h", "vm_an", "vm_syn",
         "sym", "dyadic", "n_steps", "ops", "s_syn", "s_an", "od",
-        "pb_rip", "sb_db", "wc", "cg1", "cg3", "pr_alg", "pr_sig",
+        "pb_rip", "sb_db", "wc", "cg1", "cg3", "cg5", "pr_alg", "pr_sig",
         "psnr15", "psnr_smooth", "psnr_edges", "int_entropy", "int_pr_err",
         "recommended_use",
     ]

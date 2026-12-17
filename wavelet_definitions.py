@@ -1,27 +1,36 @@
 """
 wavelet_definitions.py
 ----------------------
-Mathematical definitions of the classical Le Gall 5/3 baseline and 10 novel
-lifting-constructed biorthogonal wavelets.
-
+Mathematical definitions of the two JPEG 2000 reference wavelets
+(Le Gall 5/3 lossless baseline and Cohen-Daubechies-Feauveau 9/7 lossy baseline)
+alongside 10 novel lifting-constructed biorthogonal wavelets.
 """
 
 import numpy as np
 
 PHI_GOLDEN = (1.0 + np.sqrt(5.0)) / 2.0
 
+# Exact Daubechies-Sweldens lifting parameters for CDF 9/7
+CDF97_ALPHA = -1.586134342059924
+CDF97_BETA  = -0.052980118572961
+CDF97_GAMMA =  0.882911075530934
+CDF97_DELTA =  0.443506852043971
+# Normalized so H_tilde(1) = H(1) = sqrt(2) (equals sqrt(2) / 1.230174104914001)
+CDF97_K     =  1.149604398860245
+
 
 def get_wavelet_catalog() -> list:
     """
-    Returns a list of dictionaries defining Le Gall 5/3 and 10 novel wavelets.
+    Returns a list of dictionaries defining Le Gall 5/3, CDF 9/7, and 10 novel wavelets.
     Each entry specifies:
-      - label: Full display title
-      - short: Short identifier
-      - steps: Lifting factorization [('P'|'U', {exponent: coeff}), ...]
-      - K:     Scaling normalization constant
-      - dyadic: True if all lifting coefficients are exact dyadic rationals (a / 2^k)
-      - color: Hex color code for consistent plotting
-      - family: Design motivation
+      - label:           Full display title
+      - short:           Short identifier
+      - is_ref:          True for standard JPEG 2000 reference wavelets
+      - steps:           Lifting factorization [('P'|'U', {exponent: coeff}), ...]
+      - K:               Scaling normalization constant (H_tilde(1) = H(1) = sqrt(2))
+      - dyadic:          True if all lifting coefficients are exact dyadic rationals (a / 2^k)
+      - color:           Hex color code for consistent plotting
+      - family:          Design motivation
       - recommended_use: Primary compression & signal-processing recommendation
     """
     beta_gold = 1.0 / (10.0 * (PHI_GOLDEN ** 2))
@@ -29,6 +38,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "Le Gall 5/3 (Ref)",
             "short": "Le Gall 5/3",
+            "is_ref": True,
             "steps": [
                 ("P", {0: 0.5, 1: 0.5}),
                 ("U", {-1: 0.25, 0: 0.25}),
@@ -37,11 +47,28 @@ def get_wavelet_catalog() -> list:
             "dyadic": True,
             "color": "#B91C1C",
             "family": "JPEG 2000 Lossless Baseline (CDF 2,2)",
-            "recommended_use": "Sharp-edge graphics, UI/CAD raster, ultra-low-power lossless hardware",
+            "recommended_use": "Lossless JPEG 2000, sharp-edge graphics, UI/CAD raster & ultra-low-power hardware",
+        },
+        {
+            "label": "CDF 9/7 (Ref)",
+            "short": "CDF 9/7",
+            "is_ref": True,
+            "steps": [
+                ("P", {0: -CDF97_ALPHA, 1: -CDF97_ALPHA}),
+                ("U", {-1: CDF97_BETA, 0: CDF97_BETA}),
+                ("P", {0: -CDF97_GAMMA, 1: -CDF97_GAMMA}),
+                ("U", {-1: CDF97_DELTA, 0: CDF97_DELTA}),
+            ],
+            "K": CDF97_K,
+            "dyadic": False,
+            "color": "#BE185D",
+            "family": "JPEG 2000 Lossy Baseline (Cohen-Daubechies-Feauveau 9/7)",
+            "recommended_use": "Standard lossy photographic/natural image coding (4-5 levels, floating-point)",
         },
         {
             "label": "1. Fjord-9/7",
             "short": "Fjord-9/7",
+            "is_ref": False,
             "steps": [
                 ("P", {-1: -beta_gold, 0: 0.5 + beta_gold, 1: 0.5 + beta_gold, 2: -beta_gold}),
                 ("U", {-1: 0.25, 0: 0.25}),
@@ -55,6 +82,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "2. Boreal-9/3",
             "short": "Boreal-9/3",
+            "is_ref": False,
             "steps": [
                 ("P", {0: 0.5, 1: 0.5}),
                 ("U", {-2: -1 / 32, -1: 9 / 32, 0: 9 / 32, 1: -1 / 32}),
@@ -68,6 +96,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "3. Nordlys-5/11",
             "short": "Nordlys-5/11",
+            "is_ref": False,
             "steps": [
                 ("P", {0: 0.5, 1: 0.5}),
                 ("U", {-1: 0.25, 0: 0.25}),
@@ -82,6 +111,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "4. Skog-9/5",
             "short": "Skog-9/5",
+            "is_ref": False,
             "steps": [
                 ("P", {-1: -1 / 8, 0: 6 / 8, 1: 3 / 8}),
                 ("U", {-1: 5 / 16, 0: 2 / 16, 1: 1 / 16}),
@@ -95,6 +125,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "5. Krystall-17/11",
             "short": "Krystall-17/11",
+            "is_ref": False,
             "steps": [
                 ("P", {-2: 1 / 128, -1: -11 / 128, 0: 74 / 128, 1: 74 / 128, 2: -11 / 128, 3: 1 / 128}),
                 ("U", {-2: -1 / 32, -1: 9 / 32, 0: 9 / 32, 1: -1 / 32}),
@@ -108,6 +139,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "6. Vind-17/11",
             "short": "Vind-17/11",
+            "is_ref": False,
             "steps": [
                 ("P", {0: 0.5, 1: 0.5}),
                 ("U", {-1: 0.25, 0: 0.25}),
@@ -123,6 +155,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "7. Isbre-9/7",
             "short": "Isbre-9/7",
+            "is_ref": False,
             "steps": [
                 ("P", {-1: 1 / 32, 0: 15 / 32, 1: 15 / 32, 2: 1 / 32}),
                 ("U", {-1: 0.25, 0: 0.25}),
@@ -136,6 +169,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "8. Tundra-13/7",
             "short": "Tundra-13/7",
+            "is_ref": False,
             "steps": [
                 ("P", {-1: -2 / 55, 0: 59 / 110, 1: 59 / 110, 2: -2 / 55}),
                 ("U", {-2: -1 / 34, -1: 19 / 68, 0: 19 / 68, 1: -1 / 34}),
@@ -149,6 +183,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "9. Solflekk-9/7",
             "short": "Solflekk-9/7",
+            "is_ref": False,
             "steps": [
                 ("P", {0: 1.0, 1: 1.0}),
                 ("U", {-1: -1 / 8, 0: -1 / 8}),
@@ -164,6 +199,7 @@ def get_wavelet_catalog() -> list:
         {
             "label": "10. Havbølge-13/7",
             "short": "Havbølge-13/7",
+            "is_ref": False,
             "steps": [
                 ("P", {-1: -7 / 128, 0: 71 / 128, 1: 71 / 128, 2: -7 / 128}),
                 ("U", {-2: -7 / 128, -1: 39 / 128, 0: 39 / 128, 1: -7 / 128}),
@@ -172,6 +208,6 @@ def get_wavelet_catalog() -> list:
             "dyadic": True,
             "color": "#0284C7",
             "family": "Dyadic AR(1) Coding-Gain & Stopband Optimized (10.15 dB)",
-            "recommended_use": "Best all-round JPEG 2000 / video / audio replacement (bit-shift friendly, top G_TC & stopband)",
+            "recommended_use": "Best all-round bit-shift/integer custom codec (top stopband & 3-level AR(1) coding gain)",
         },
     ]

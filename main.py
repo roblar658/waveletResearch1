@@ -8,7 +8,6 @@ Usage:
   python3 main.py             # Launch the interactive Tkinter visualization GUI (default)
   python3 main.py --no-gui    # Run headless benchmarks and export CSV/JSON + 4 PNG figures
   python3 main.py --cli       # Alias for --no-gui
-
 """
 
 import argparse
@@ -20,7 +19,7 @@ from generate_plots import generate_all_plots
 
 def main():
     parser = argparse.ArgumentParser(
-        description="10 Novel Lifting-Based Biorthogonal Wavelets vs. Le Gall 5/3"
+        description="10 Novel Lifting-Based Biorthogonal Wavelets vs. Le Gall 5/3 & CDF 9/7"
     )
     parser.add_argument(
         "--no-gui", "--cli",
