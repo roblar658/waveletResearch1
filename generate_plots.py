@@ -1,7 +1,8 @@
 """
 generate_plots.py
 -----------------
-Generates all four publication-quality English comparison charts:
+Backend-agnostic Matplotlib Figure builders for all four publication-quality
+English comparison charts plus a live head-to-head explorer figure for Tkinter:
   1. fig1_wavelet_functions_en.png     (Scaling phi(t) and Wavelet psi(t))
   2. fig2_frequency_response_en.png    (Linear & dB Frequency Selectivity)
   3. fig3_properties_comparison_en.png (2x2 Quantitative Properties Dashboard)
@@ -10,17 +11,19 @@ Generates all four publication-quality English comparison charts:
 Author: Gemini, AI made by Google
 """
 
+import os
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib as mpl
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 
 from wavelet_algebra import cascade_functions
+from lifting_transforms import nonlinear_approx_psnr
 from run_benchmarks import evaluate_all_wavelets
 
 
 def configure_style():
-    plt.rcParams.update({
+    mpl.rcParams.update({
         "font.family": "DejaVu Sans",
         "font.size": 9.5,
         "axes.titlesize": 10.5,
@@ -31,16 +34,20 @@ def configure_style():
         "grid.color": "#CBD5E1",
         "grid.linestyle": "--",
         "grid.linewidth": 0.6,
-        "figure.dpi": 220,
-        "savefig.dpi": 220,
-        "savefig.bbox": "tight",
-        "savefig.facecolor": "white",
     })
 
 
-def plot_fig1_wavelet_functions(results: list, out_path: str = "fig1_wavelet_functions_en.png"):
-    fig, axes = plt.subplots(3, 4, figsize=(14, 9.2))
-    axes = axes.flatten()
+def save_figure(fig: Figure, out_path: str, dpi: int = 220):
+    """Render an OO Figure to disk via Agg without touching any interactive backend."""
+    FigureCanvasAgg(fig)
+    fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
+
+
+def build_fig1_wavelet_functions(results: list, figsize=(14.0, 9.2)) -> Figure:
+    configure_style()
+    fig = Figure(figsize=figsize, facecolor="white")
+    axes = [fig.add_subplot(3, 4, idx + 1) for idx in range(12)]
+
     for i, r in enumerate(results):
         ax = axes[i]
         t_phi, phi, t_psi, psi = cascade_functions(r["H"], r["G"], iterations=8)
@@ -84,14 +91,17 @@ def plot_fig1_wavelet_functions(results: list, out_path: str = "fig1_wavelet_fun
               bbox=dict(boxstyle="round,pad=0.6", facecolor="#F1F5F9", edgecolor="#94A3B8", lw=1.0))
 
     fig.suptitle("Synthesis Wavelets ψ(t) and Scaling Functions φ(t): Le Gall 5/3 vs. 10 Novel Wavelets",
-                 fontsize=13, fontweight="bold", y=0.992, color="#0F172A")
-    fig.subplots_adjust(left=0.05, right=0.98, top=0.91, bottom=0.06, hspace=0.38, wspace=0.22)
-    plt.savefig(out_path)
-    plt.close()
+                 fontsize=13, fontweight="bold", y=0.985, color="#0F172A")
+    fig.subplots_adjust(left=0.05, right=0.98, top=0.90, bottom=0.06, hspace=0.40, wspace=0.22)
+    return fig
 
 
-def plot_fig2_frequency_response(results: list, out_path: str = "fig2_frequency_response_en.png"):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+def build_fig2_frequency_response(results: list, figsize=(13.5, 5.4)) -> Figure:
+    configure_style()
+    fig = Figure(figsize=figsize, facecolor="white")
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax2 = fig.add_subplot(1, 2, 2)
+
     for ax in (ax1, ax2):
         ax.axvspan(0, 1 / 3, color="#DCFCE7", alpha=0.35, label="Passband [0, π/3]" if ax is ax1 else None)
         ax.axvspan(2 / 3, 1.0, color="#FEE2E2", alpha=0.35, label="Stopband [2π/3, π]" if ax is ax1 else None)
@@ -126,14 +136,19 @@ def plot_fig2_frequency_response(results: list, out_path: str = "fig2_frequency_
     ax2.legend(loc="lower left", fontsize=7.6, ncol=2, framealpha=0.92)
 
     fig.suptitle("Frequency Selectivity: Analysis Low-Pass Filter H̃(eʲω) Compared Against Le Gall 5/3",
-                 fontsize=12.5, fontweight="bold", y=1.01, color="#0F172A")
-    plt.tight_layout()
-    plt.savefig(out_path)
-    plt.close()
+                 fontsize=12.5, fontweight="bold", y=0.98, color="#0F172A")
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.86, bottom=0.12, wspace=0.18)
+    return fig
 
 
-def plot_fig3_properties_dashboard(results: list, out_path: str = "fig3_properties_comparison_en.png"):
-    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.0, 9.6))
+def build_fig3_properties_dashboard(results: list, figsize=(14.0, 9.6)) -> Figure:
+    configure_style()
+    fig = Figure(figsize=figsize, facecolor="white")
+    ax1 = fig.add_subplot(2, 2, 1)
+    ax2 = fig.add_subplot(2, 2, 2)
+    ax3 = fig.add_subplot(2, 2, 3)
+    ax4 = fig.add_subplot(2, 2, 4)
+
     names_short = [r["short"] for r in results]
     y_pos = np.arange(len(results))
 
@@ -237,19 +252,19 @@ def plot_fig3_properties_dashboard(results: list, out_path: str = "fig3_properti
 
     fig.suptitle("Quantitative Comparison of Mathematical and Signal-Processing Properties vs. Le Gall 5/3",
                  fontsize=13, fontweight="bold", y=0.985, color="#0F172A")
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.92, bottom=0.07, hspace=0.28, wspace=0.28)
-    plt.savefig(out_path)
-    plt.close()
+    fig.subplots_adjust(left=0.09, right=0.98, top=0.91, bottom=0.07, hspace=0.30, wspace=0.28)
+    return fig
 
 
-def plot_fig4_compression_and_radar(results: list, signals: dict, reconstructions: dict,
-                                    out_path: str = "fig4_compression_and_radar_en.png"):
+def build_fig4_compression_and_radar(results: list, signals: dict, reconstructions: dict,
+                                     figsize=(14.0, 6.0)) -> Figure:
+    configure_style()
     t_sig = signals["t"]
     sig = signals["composite"]
 
-    fig = plt.figure(figsize=(14.0, 6.0))
+    fig = Figure(figsize=figsize, facecolor="white")
     gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1.05], height_ratios=[1.45, 1.0],
-                          left=0.06, right=0.90, top=0.89, bottom=0.09, hspace=0.32, wspace=0.32)
+                          left=0.06, right=0.90, top=0.89, bottom=0.09, hspace=0.34, wspace=0.32)
 
     ax_sig = fig.add_subplot(gs[0, 0])
     mask = (t_sig >= 0.30) & (t_sig <= 0.65)
@@ -319,21 +334,102 @@ def plot_fig4_compression_and_radar(results: list, signals: dict, reconstruction
     ax_rad.set_yticklabels(["25%", "50%", "75%", "100%"], fontsize=7.2, color="#64748B")
     ax_rad.set_title("Multi-Criteria Profile (Normalized 0–100%)\nLe Gall 5/3 vs. Specialist Wavelets", pad=22)
     ax_rad.legend(loc="upper right", bbox_to_anchor=(1.34, 1.12), fontsize=8.0, framealpha=0.94)
-
-    plt.savefig(out_path)
-    plt.close()
+    return fig
 
 
-def generate_all_plots(results=None, signals=None, reconstructions=None):
+def build_head_to_head_figure(ref: dict, target: dict, signals: dict,
+                              signal_key: str = "composite",
+                              keep_ratio: float = 0.15,
+                              levels: int = 4,
+                              figsize=(13.2, 6.8)):
+    """
+    Build a 2x2 interactive head-to-head comparison Figure between Le Gall 5/3 (ref)
+    and any chosen wavelet (target), returning (fig, ref_psnr, target_psnr).
+    """
     configure_style()
+    fig = Figure(figsize=figsize, facecolor="white")
+    ax1 = fig.add_subplot(2, 2, 1)
+    ax2 = fig.add_subplot(2, 2, 2)
+    ax3 = fig.add_subplot(2, 2, 3)
+    ax4 = fig.add_subplot(2, 2, 4)
+
+    # (1) Synthesis wavelets psi(t) & scaling phi(t)
+    t_pr, phi_r, t_wr, psi_r = cascade_functions(ref["H"], ref["G"], iterations=8)
+    t_pt, phi_t, t_wt, psi_t = cascade_functions(target["H"], target["G"], iterations=8)
+    ax1.axhline(0, color="#94A3B8", lw=0.7)
+    ax1.plot(t_wr, psi_r, color="#B91C1C", lw=1.8, ls="--", label=f"ψ(t) {ref['short']} (s={ref['s_syn']:.2f})")
+    ax1.plot(t_wt, psi_t, color=target["color"], lw=2.1, label=f"ψ(t) {target['short']} (s={target['s_syn']:.2f})")
+    ax1.plot(t_pt, phi_t, color="#334155", lw=1.2, ls=":", alpha=0.8, label=f"φ(t) {target['short']}")
+    ax1.set_xlim(-3.2, 3.2)
+    ax1.set_title("Wavelet ψ(t) & Scaling φ(t) Comparison")
+    ax1.set_xlabel("t")
+    ax1.set_ylabel("Amplitude")
+    ax1.grid(True, alpha=0.5)
+    ax1.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
+
+    # (2) Frequency response (dB)
+    w_norm = ref["w"] / np.pi
+    r_db = 20.0 * np.log10(np.maximum(ref["resp"], 1e-4))
+    t_db = 20.0 * np.log10(np.maximum(target["resp"], 1e-4))
+    ax2.axvspan(0, 1 / 3, color="#DCFCE7", alpha=0.35)
+    ax2.axvspan(2 / 3, 1.0, color="#FEE2E2", alpha=0.35)
+    ax2.axvline(0.5, color="#64748B", ls=":", lw=1.0)
+    ax2.plot(w_norm, r_db, color="#B91C1C", lw=2.0, ls="--", label=f"{ref['short']} (SB {ref['sb_db']:.2f} dB)")
+    ax2.plot(w_norm, t_db, color=target["color"], lw=2.2, label=f"{target['short']} (SB {target['sb_db']:.2f} dB)")
+    ax2.set_xlim(0, 1)
+    ax2.set_ylim(-42, 3)
+    ax2.set_title("Analysis Low-Pass Frequency Response (dB)")
+    ax2.set_xlabel("Normalized Frequency ω / π")
+    ax2.set_ylabel("Magnitude (dB)")
+    ax2.grid(True, alpha=0.5)
+    ax2.legend(loc="lower left", fontsize=8.2, framealpha=0.92)
+
+    # (3) Empirical Signal Compression Reconstruction
+    t_sig = signals["t"]
+    sig = signals[signal_key]
+    psnr_r, rec_r = nonlinear_approx_psnr(sig, ref["steps"], ref["K"], keep_ratio=keep_ratio, levels=levels)
+    psnr_t, rec_t = nonlinear_approx_psnr(sig, target["steps"], target["K"], keep_ratio=keep_ratio, levels=levels)
+
+    ax3.plot(t_sig, sig, color="#0F172A", lw=1.8, label="Original Signal", zorder=4)
+    ax3.plot(t_sig, rec_r, color="#B91C1C", lw=1.3, ls="--", label=f"{ref['short']} ({psnr_r:.2f} dB)", zorder=5)
+    ax3.plot(t_sig, rec_t, color=target["color"], lw=1.4, label=f"{target['short']} ({psnr_t:.2f} dB)", zorder=6)
+    ax3.set_title(f"Signal Reconstruction ({signal_key.title()}, Top {int(round(keep_ratio*100))}% Coeffs, {levels} Lvls)")
+    ax3.set_xlabel("Time t")
+    ax3.set_ylabel("x(t)")
+    ax3.grid(True, alpha=0.5)
+    ax3.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
+
+    # (4) Pointwise Absolute Error
+    err_r = np.abs(sig - rec_r)
+    err_t = np.abs(sig - rec_t)
+    ax4.plot(t_sig, err_r, color="#B91C1C", lw=1.3, ls="--", alpha=0.85,
+             label=f"{ref['short']} (Max {err_r.max():.4f})")
+    ax4.plot(t_sig, err_t, color=target["color"], lw=1.5,
+             label=f"{target['short']} (Max {err_t.max():.4f})")
+    ax4.set_title(f"Pointwise Error |x(t) − x̂(t)| (ΔPSNR = {psnr_t - psnr_r:+.2f} dB)")
+    ax4.set_xlabel("Time t")
+    ax4.set_ylabel("|Error|")
+    ax4.grid(True, alpha=0.5)
+    ax4.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
+
+    fig.suptitle(f"Head-to-Head Interactive Lab: {target['label']} vs. Le Gall 5/3",
+                 fontsize=12.2, fontweight="bold", y=0.985, color="#0F172A")
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.90, bottom=0.09, hspace=0.36, wspace=0.20)
+    return fig, psnr_r, psnr_t
+
+
+def generate_all_plots(results=None, signals=None, reconstructions=None, out_dir: str = "."):
+    """Build and save all 4 static PNG figures into out_dir."""
     if results is None:
         results, signals, reconstructions = evaluate_all_wavelets()
-    plot_fig1_wavelet_functions(results)
-    plot_fig2_frequency_response(results)
-    plot_fig3_properties_dashboard(results)
-    plot_fig4_compression_and_radar(results, signals, reconstructions)
+    os.makedirs(out_dir, exist_ok=True)
+    save_figure(build_fig1_wavelet_functions(results), os.path.join(out_dir, "fig1_wavelet_functions_en.png"))
+    save_figure(build_fig2_frequency_response(results), os.path.join(out_dir, "fig2_frequency_response_en.png"))
+    save_figure(build_fig3_properties_dashboard(results), os.path.join(out_dir, "fig3_properties_comparison_en.png"))
+    save_figure(build_fig4_compression_and_radar(results, signals, reconstructions),
+                os.path.join(out_dir, "fig4_compression_and_radar_en.png"))
 
 
 if __name__ == "__main__":
-    generate_all_plots()
-    print("Generated all 4 English comparison figures successfully.")
+    generate_all_plots(out_dir="results")
+    print("Generated all 4 English comparison figures into results/ successfully.")
