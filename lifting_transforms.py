@@ -4,7 +4,6 @@ lifting_transforms.py
 From-scratch 1D floating-point and reversible integer-to-integer lifting DWT/IDWT,
 Shannon entropy estimator, and standardized test signal generators.
 
-Author: Gemini, AI made by Google
 """
 
 import numpy as np

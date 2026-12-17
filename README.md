@@ -1,7 +1,5 @@
 # 10 Novel Lifting-Based Biorthogonal Wavelets vs. Le Gall 5/3
 
-**Author:** Gemini, AI made by Google
-
 ## Overview
 This self-contained Python 3 project implements from scratch the Laurent polynomial algebra, lifting-to-filter conversion, exact regularity and coding-gain evaluators, floating-point and reversible integer-to-integer discrete wavelet transforms (DWT/IDWT), static publication-quality figures, and an **interactive Tkinter desktop GUI** comparing **10 novel biorthogonal wavelets** against the classical **Le Gall 5/3** wavelet.
 

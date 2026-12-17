@@ -9,7 +9,6 @@ Usage:
   python3 main.py --no-gui    # Run headless benchmarks and export CSV/JSON + 4 PNG figures
   python3 main.py --cli       # Alias for --no-gui
 
-Author: Gemini, AI made by Google
 """
 
 import argparse

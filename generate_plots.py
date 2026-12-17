@@ -8,7 +8,6 @@ English comparison charts plus a live head-to-head explorer figure for Tkinter:
   3. fig3_properties_comparison_en.png (2x2 Quantitative Properties Dashboard)
   4. fig4_compression_and_radar_en.png (Reconstruction Error + Multi-Criteria Radar)
 
-Author: Gemini, AI made by Google
 """
 
 import os

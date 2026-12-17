@@ -4,7 +4,6 @@ wavelet_algebra.py
 From-scratch Laurent polynomial algebra and exact biorthogonal wavelet analysis.
 No SciPy or external wavelet libraries required (NumPy only).
 
-Author: Gemini, AI made by Google
 """
 
 import numpy as np

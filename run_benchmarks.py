@@ -5,7 +5,6 @@ Evaluates algebraic, spectral, regularity, coding-gain, lossy PSNR, and
 lossless integer-to-integer entropy benchmarks for Le Gall 5/3 and all 10 novel wavelets.
 Exports results to benchmark_results.csv and benchmark_results.json.
 
-Author: Gemini, AI made by Google
 """
 
 import csv
@@ -137,7 +136,6 @@ def print_summary_tables(results: list):
     """Print clean console summary tables."""
     print("=" * 116)
     print("MATHEMATICAL & SIGNAL-PROCESSING BENCHMARK: LE GALL 5/3 vs. 10 NOVEL WAVELETS")
-    print("Author: Gemini, AI made by Google")
     print("=" * 116)
     hdr = (
         f"{'Wavelet':<18} {'Taps':<6} {'VM':<4} {'Sym':<4} {'Dya':<4} "

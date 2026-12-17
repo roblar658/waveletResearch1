@@ -6,7 +6,6 @@ filter coefficients, compression recommendations, and live head-to-head DWT
 compression experiments comparing 10 novel wavelets against Le Gall 5/3.
 
 Dependencies: Python standard library (tkinter), numpy, matplotlib.
-Author: Gemini, AI made by Google
 """
 
 import os
@@ -88,7 +87,7 @@ class WaveletBenchmarkGUI(tk.Tk):
 
         sub_lbl = tk.Label(
             hdr,
-            text="Author: Gemini, AI made by Google  |  Interactive Visualizer & Compression Lab",
+            text="Interactive Visualizer & Compression Lab",
             bg="#0F172A", fg="#94A3B8",
             font=(self.ui_font, 9),
         )

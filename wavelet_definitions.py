@@ -4,7 +4,6 @@ wavelet_definitions.py
 Mathematical definitions of the classical Le Gall 5/3 baseline and 10 novel
 lifting-constructed biorthogonal wavelets.
 
-Author: Gemini, AI made by Google
 """
 
 import numpy as np
